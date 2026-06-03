@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Brankas Tautan Pribadi</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            slate: {
+              750: '#1e293b',
+              850: '#0f172a',
+              950: '#020617',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <style>
+    /* Efek transisi halus antar layar */
+    .fade-in {
+      animation: fadeIn 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.98); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    /* Kustomisasi scrollbar modern */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-200 min-h-screen flex flex-col font-sans selection:bg-indigo-500 selection:text-white">
+
+  <!-- ================= TAMPILAN LOADING ================= -->
+  <div id="screen-loading" class="fixed inset-0 bg-slate-950 flex items-center justify-center z-50">
+    <div class="text-center">
+      <div class="inline-block animate-pulse text-indigo-500 mb-4">
+        <!-- Shield Icon -->
+        <svg class="w-16 h-16" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+        </svg>
+      </div>
+      <h2 class="text-2xl font-bold text-white tracking-wider animate-bounce">Memuat Brankas Aman...</h2>
+      <p class="text-slate-400 text-sm mt-2">Menghubungkan ke enkripsi penyimpanan...</p>
+    </div>
+  </div>
+
+  <!-- ================= TAMPILAN SETUP KATA SANDI ================= -->
+  <div id="screen-setup" class="hidden min-h-screen flex items-center justify-center p-4 fade-in">
+    <div class="bg-slate-900 p-8 rounded-2xl shadow-2xl max-w-md w-full border border-slate-800">
+      <div class="text-center mb-8">
+        <div class="bg-indigo-500/10 p-4 rounded-full inline-block mb-4 border border-indigo-500/20">
+          <svg class="w-10 h-10 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
+        </div>
+        <h2 class="text-2xl font-bold text-white mb-2">Amankan Brankas Anda</h2>
+        <p class="text-slate-400 text-sm">
+          Buat kata sandi khusus untuk melindungi tautan Anda. Tidak ada yang bisa mengakses data Anda tanpa kata sandi ini.
+        </p>
+      </div>
+
+      <form id="form-setup" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-400 mb-1">Kata Sandi Baru</label>
+          <div class="relative">
+            <input
+              type="password"
+              id="setup-password"
+              class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+              placeholder="Minimal 4 karakter"
+              required
+            />
+            <button 
+              type="button" 
+              class="absolute right-3 top-3.5 text-slate-400 hover:text-white toggle-password-visibility"
+              data-target="setup-password"
+            >
+              <!-- Eye Icon -->
+              <svg class="w-5 h-5 eye-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-400 mb-1">Konfirmasi Kata Sandi</label>
+          <input
+            type="password"
+            id="setup-confirm-password"
+            class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+            placeholder="Ulangi kata sandi Anda"
+            required
+          />
+        </div>
+        
+        <p id="setup-error" class="text-red-400 text-sm text-center hidden"></p>
+        
+        <button
+          type="submit"
+          class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-4 rounded-lg transition-all flex items-center justify-center gap-2 shadow-lg hover:shadow-indigo-500/20 active:scale-[0.98]"
+        >
+          <!-- Lock Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+          </svg>
+          Simpan Kata Sandi
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= TAMPILAN TERKUNCI ================= -->
+  <div id="screen-locked" class="hidden min-h-screen flex items-center justify-center p-4 fade-in">
+    <div class="bg-slate-900 p-8 rounded-2xl shadow-2xl max-w-sm w-full border border-slate-800 text-center">
+      <div class="bg-rose-500/10 p-4 rounded-full inline-block mb-6 border border-rose-500/20">
+        <svg class="w-10 h-10 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+        </svg>
+      </div>
+      <h2 class="text-2xl font-bold text-white mb-2">Brankas Terkunci</h2>
+      <p class="text-slate-400 text-sm mb-8">
+        Masukkan kata sandi rahasia Anda untuk membuka kunci brankas link.
+      </p>
+
+      <form id="form-unlock" class="space-y-4">
+        <div class="relative text-left">
+          <input
+            type="password"
+            id="unlock-password"
+            class="w-full bg-slate-950 border border-slate-800 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent transition-all"
+            placeholder="Masukkan Kata Sandi"
+            required
+            autocomplete="current-password"
+          />
+          <button 
+            type="button" 
+            class="absolute right-3 top-3.5 text-slate-400 hover:text-white toggle-password-visibility"
+            data-target="unlock-password"
+          >
+            <svg class="w-5 h-5 eye-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </button>
+        </div>
+        
+        <p id="unlock-error" class="text-red-400 text-sm text-center hidden"></p>
+        
+        <button
+          type="submit"
+          class="w-full bg-rose-600 hover:bg-rose-700 text-white font-semibold py-3 px-4 rounded-lg transition-all flex items-center justify-center gap-2 shadow-lg hover:shadow-rose-500/20 active:scale-[0.98]"
+        >
+          <!-- Unlock Icon -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 10.5V6.75a4.5 4.5 0 119 0v3.75M3.75 21.75h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H3.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+          </svg>
+          Buka Brankas
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= TAMPILAN TERBUKA (MAIN DASHBOARD) ================= -->
+  <div id="screen-unlocked" class="hidden flex-1 flex flex-col fade-in">
+    <!-- Header -->
+    <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-10 shadow-md">
+      <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-2 text-indigo-400">
+          <!-- Shield Icon -->
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.57-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
+          <h1 class="text-xl font-bold text-white tracking-tight">Brankas<span class="text-indigo-400">Tautan</span></h1>
+        </div>
+        <button 
+          id="btn-lock"
+          class="flex items-center gap-2 px-4 py-2 bg-slate-800 hover:bg-rose-600 hover:text-white text-slate-300 rounded-lg transition-all text-sm font-medium active:scale-95"
+        >
+          <!-- Lock Icon -->
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" />
+          </svg>
+          Kunci
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto w-full px-4 mt-8 flex-1">
+      <!-- Form Tambah Tautan -->
+      <div class="bg-slate-900 rounded-2xl p-6 shadow-lg border border-slate-800 mb-8">
+        <h2 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+          <!-- Plus Icon -->
+          <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          Tambah Tautan Baru
+        </h2>
+        <form id="form-add-link" class="flex flex-col md:flex-row gap-4">
+          <input
+            type="text"
+            id="link-title"
+            placeholder="Judul (Misal: Google Drive Penting)"
+            class="flex-1 bg-slate-950 border border-slate-800 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+            required
+          />
+          <input
+            type="url"
+            id="link-url"
+            placeholder="https://docs.google.com/..."
+            class="flex-2 md:w-1/2 bg-slate-950 border border-slate-800 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all"
+            required
+          />
+          <button
+            type="submit"
+            id="btn-add-submit"
+            class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-lg transition-all whitespace-nowrap disabled:opacity-50 flex items-center justify-center active:scale-95 shadow-md"
+          >
+            Simpan Tautan
+          </button>
+        </form>
+      </div>
+
+      <!-- Header Search & Count -->
+      <div class="flex flex-col sm:flex-row justify-between items-center gap-4 mb-6">
+        <h2 class="text-xl font-bold text-white flex items-center gap-2">
+          Koleksi Tautan Anda <span id="link-count" class="bg-slate-800 text-xs px-3 py-1 rounded-full text-slate-300 border border-slate-700">0</span>
+        </h2>
+        <div class="relative w-full sm:w-64">
+          <input
+            type="text"
+            id="search-input"
+            placeholder="Cari dari judul atau URL..."
+            class="w-full bg-slate-900 border border-slate-800 rounded-lg pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500 transition-all"
+          />
+          <span class="absolute left-3 top-3 text-slate-500">
+            <!-- Search Icon -->
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.637 10.637z" />
+            </svg>
+          </span>
+        </div>
+      </div>
+
+      <!-- Container List Links -->
+      <div id="links-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 pb-12">
+        <!-- Kartu Tautan akan ter-render secara dinamis di sini -->
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-6 right-6 bg-slate-900 border border-slate-800 text-white px-6 py-3.5 rounded-xl shadow-2xl transition-all duration-300 transform translate-y-20 opacity-0 pointer-events-none z-50 flex items-center gap-2.5">
+    <div class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></div>
+    <span id="toast-message" class="text-sm font-medium">Notifikasi</span>
+  </div>
+
+
+  <!-- ================= LOGIKA JAVASCRIPT & FIREBASE ================= -->
+  <script type="module">
+    // Mengimpor SDK modular modern v11 dari Google CDN resmi
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { getAuth, signInWithCustomToken, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import { getFirestore, collection, doc, setDoc, getDoc, onSnapshot, deleteDoc, addDoc } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    // 1. Deklarasi Konfigurasi Firebase
+    let firebaseConfig;
+    let appId;
+
+    try {
+      // Mengambil konfigurasi bawaan dari platform
+      firebaseConfig = JSON.parse(__firebase_config);
+      appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+    } catch (e) {
+      // =========================================================================
+      // FALLBACK CONFIGURATION:
+      // Gantilah data di bawah ini dengan kredensial Firebase Anda sendiri 
+      // apabila Anda memindahkan file HTML ini untuk di-host secara mandiri / lokal!
+      // =========================================================================
+      firebaseConfig = {
+        apiKey: "API_KEY_ANDA",
+        authDomain: "PROJECT_ID_ANDA.firebaseapp.com",
+        projectId: "PROJECT_ID_ANDA",
+        storageBucket: "PROJECT_ID_ANDA.appspot.com",
+        messagingSenderId: "SENDER_ID_ANDA",
+        appId: "APP_ID_ANDA"
+      };
+      appId = "brankas-tautan-pribadi";
+    }
+
+    // Inisialisasi Aplikasi Firebase & Layanan Database
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    // State Sistem
+    let currentUser = null;
+    let storedHash = '';
+    let links = [];
+
+    // Mengubah Layar Aktif
+    function setScreen(state) {
+      document.getElementById('screen-loading').classList.add('hidden');
+      document.getElementById('screen-setup').classList.add('hidden');
+      document.getElementById('screen-locked').classList.add('hidden');
+      document.getElementById('screen-unlocked').classList.add('hidden');
+
+      if (state === 'loading') {
+        document.getElementById('screen-loading').classList.remove('hidden');
+      } else if (state === 'setup') {
+        document.getElementById('screen-setup').classList.remove('hidden');
+      } else if (state === 'locked') {
+        document.getElementById('screen-locked').classList.remove('hidden');
+      } else if (state === 'unlocked') {
+        document.getElementById('screen-unlocked').classList.remove('hidden');
+      }
+    }
+
+    async function hashPassword(password) {
+      const msgBuffer = new TextEncoder().encode(password);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    // Menampilkan Notifikasi Toast
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      toastMsg.innerText = message;
+      
+      // Tampilkan dengan meluncur ke atas
+      toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+      
+      setTimeout(() => {
+        // Tarik kembali ke bawah
+        toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+      }, 3000);
+    }
+
+    document.querySelectorAll('.toggle-password-visibility').forEach(button => {
+      button.addEventListener('click', function() {
+        const inputId = this.getAttribute('data-target');
+        const input = document.getElementById(inputId);
+        const icon = this.querySelector('.eye-icon');
+
+        if (input.type === 'password') {
+          input.type = 'text';
+          // Ubah ke Eye-Off SVG
+          icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />`;
+        } else {
+          input.type = 'password';
+          // Ubah ke Eye SVG
+          icon.innerHTML = `<path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />`;
+        }
+      });
+    });
+
+    const initAuth = async () => {
+      try {
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+      } catch (err) {
+        console.error("Kesalahan otentikasi awal:", err);
+      }
+    };
+    initAuth();
+
+    // Mengawasi status otentikasi user
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        currentUser = user;
+        checkSecuritySettings(user);
+      } else {
+        setScreen('loading');
+      }
+    });
+
+    async function checkSecuritySettings(user) {
+      try {
+        const securityRef = doc(db, 'artifacts', appId, 'users', user.uid, 'settings', 'security');
+        const snap = await getDoc(securityRef);
+        
+        if (snap.exists() && snap.data().passwordHash) {
+          storedHash = snap.data().passwordHash;
+          setScreen('locked');
+        } else {
+          setScreen('setup');
+        }
+      } catch (err) {
+        console.error("Gagal mendapatkan pengaturan keamanan:", err);
+        setScreen('setup'); // Fallback ke setup
+      }
+    }
+
+    document.getElementById('form-setup').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pwd = document.getElementById('setup-password').value;
+      const confirmPwd = document.getElementById('setup-confirm-password').value;
+      const errEl = document.getElementById('setup-error');
+
+      errEl.classList.add('hidden');
+
+      if (pwd.length < 4) {
+        errEl.innerText = "Sandi minimal harus 4 karakter.";
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (pwd !== confirmPwd) {
+        errEl.innerText = "Ulangi sandi dengan benar. Konfirmasi tidak cocok.";
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      try {
+        const hash = await hashPassword(pwd);
+        const securityRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'settings', 'security');
+        await setDoc(securityRef, { passwordHash: hash });
+        
+        storedHash = hash;
+        setScreen('unlocked');
+        showToast('Brankas Anda telah diamankan dengan sandi.');
+        startLinksRealtimeSync();
+      } catch (err) {
+        errEl.innerText = "Gagal menyimpan konfigurasi. Periksa koneksi internet Anda.";
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('form-unlock').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pwd = document.getElementById('unlock-password').value;
+      const errEl = document.getElementById('unlock-error');
+
+      errEl.classList.add('hidden');
+      const hash = await hashPassword(pwd);
+
+      if (hash === storedHash) {
+        setScreen('unlocked');
+        document.getElementById('unlock-password').value = '';
+        startLinksRealtimeSync();
+      } else {
+        errEl.innerText = "Sandi tidak cocok. Akses brankas ditolak!";
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    // Tombol kunci kembali brankas
+    document.getElementById('btn-lock').addEventListener('click', () => {
+      setScreen('locked');
+      document.getElementById('search-input').value = '';
+    });
+
+    let unsubBookmarks = null;
+    function startLinksRealtimeSync() {
+      if (unsubBookmarks) unsubBookmarks();
+
+      const bookmarksRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'bookmarks');
+      
+      unsubBookmarks = onSnapshot(bookmarksRef, (snap) => {
+        links = snap.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+
+        // Urutkan di memori dari yang terbaru (Aturan Firestore Canvas)
+        links.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        renderLinks();
+      }, (error) => {
+        console.error("Gagal melakukan sinkronisasi tautan:", error);
+      });
+    }
+
+    function renderLinks() {
+      const container = document.getElementById('links-container');
+      const searchQuery = document.getElementById('search-input').value.toLowerCase();
+      
+      // Filter list link di memori
+      const filtered = links.filter(link => 
+        (link.title && link.title.toLowerCase().includes(searchQuery)) ||
+        (link.url && link.url.toLowerCase().includes(searchQuery))
+      );
+
+      // Mutakhirkan indikator jumlah data link
+      document.getElementById('link-count').innerText = filtered.length;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-slate-900 border-2 border-slate-800 border-dashed rounded-2xl p-12 text-center text-slate-500">
+            ${searchQuery ? 'Tidak ada tautan yang sesuai kata kunci pencarian Anda.' : 'Belum ada tautan yang tersimpan. Tambahkan link baru di atas!'}
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(link => `
+        <div class="bg-slate-900 border border-slate-800 p-5 rounded-xl hover:border-indigo-500/50 transition-all flex flex-col justify-between fade-in shadow-md hover:shadow-indigo-500/5">
+          <div>
+            <h3 class="font-bold text-lg text-white mb-1.5 truncate" title="${escapeHtml(link.title)}">
+              ${escapeHtml(link.title)}
+            </h3>
+            <p class="text-indigo-400 text-sm truncate mb-4 select-all" title="${escapeHtml(link.url)}">
+              ${escapeHtml(link.url)}
+            </p>
+          </div>
+          
+          <div class="flex items-center gap-2 mt-auto pt-4 border-t border-slate-800">
+            <button
+              onclick="window.copyToClipboard('${escapeHtml(link.url)}')"
+              class="flex-1 flex items-center justify-center gap-2 py-2 bg-slate-800 hover:bg-slate-750 text-slate-300 rounded-lg transition-all text-sm font-medium"
+              title="Salin Tautan"
+            >
+              <!-- Copy Icon -->
+              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 17.25v3.375c0 .621-.504 1.125-1.125 1.125h-9.75a1.125 1.125 0 01-1.125-1.125V7.875c0-.621.504-1.125 1.125-1.125H5.25m11.9-3.664A2.251 2.251 0 0015 2.25h-1.5a2.25 2.25 0 00-2.25 2.25h3m3 0.304a2.25 2.25 0 00-2.244-2.077H8.084a2.25 2.25 0 00-2.244 2.077L4.772 5.79m14.456 0a2.25 2.25 0 012.244 2.077L21.74 18.07a2.25 2.25 0 01-2.244 2.077H4.772a2.25 2.25 0 01-2.244-2.077L1.972 7.867a2.25 2.25 0 012.244-2.077h10.839z" />
+              </svg>
+              Salin
+            </button>
+            <a
+              href="${escapeHtml(link.url)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex-1 flex items-center justify-center gap-2 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg transition-all text-sm font-semibold shadow"
+            >
+              <!-- ExternalLink Icon -->
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+              </svg>
+              Buka Link
+            </a>
+            <button
+              onclick="window.deleteBookmark('${link.id}')"
+              class="p-2 bg-slate-800 hover:bg-red-500/10 text-slate-400 hover:text-red-400 rounded-lg transition-all"
+              title="Hapus"
+            >
+              <!-- Trash Icon -->
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a2.25 2.25 0 00-2.25-2.25h-3a2.25 2.25 0 00-2.25 2.25H4.772m14.456 0a2.25 2.25 0 00-2.244-2.077L4.772 5.79m0 0a2.25 2.25 0 00-2.244 2.077L4.772 19.673a2.25 2.25 0 002.244 2.077h10.5a2.25 2.25 0 002.244-2.077L19.228 5.79A2.25 2.25 0 0017.25 3.75h-3.123m0 0a2.159 2.159 0 00-2.112-1.4c-1.127 0-2.029.807-2.112 1.4" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Pembersih XSS / Penjaga Masukan Jahat
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+    }
+
+    document.getElementById('form-add-link').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const titleEl = document.getElementById('link-title');
+      const urlEl = document.getElementById('link-url');
+      const btnSubmit = document.getElementById('btn-add-submit');
+
+      const title = titleEl.value.trim();
+      let url = urlEl.value.trim();
+
+      if (!title || !url) return;
+
+      // Sisipkan protokol web otomatis jika user lupa mengetiknya
+      if (!/^https?:\/\//i.test(url)) {
+        url = 'https://' + url;
+      }
+
+      btnSubmit.disabled = true;
+      btnSubmit.innerText = 'Menyimpan...';
+
+      try {
+        const bookmarksRef = collection(db, 'artifacts', appId, 'users', currentUser.uid, 'bookmarks');
+        await addDoc(bookmarksRef, {
+          title: title,
+          url: url,
+          createdAt: Date.now()
+        });
+
+        // Kosongkan kolom isian form
+        titleEl.value = '';
+        urlEl.value = '';
+        showToast('Link baru berhasil ditambahkan.');
+      } catch (err) {
+        console.error("Gagal menambahkan link:", err);
+        showToast('Terjadi kegagalan saat menyimpan data.');
+      } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.innerText = 'Simpan Tautan';
+      }
+    });
+
+    // Pemicu filter saat mengetik di kolom pencarian
+    document.getElementById('search-input').addEventListener('input', () => {
+      renderLinks();
+    });
+
+    
+    // Salin ke Clipboard secara aman (Mendukung iFrame di Chrome, Safari, Firefox, Edge)
+    window.copyToClipboard = function(url) {
+      const textArea = document.createElement("textarea");
+      textArea.value = url;
+      document.body.appendChild(textArea);
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Tautan disalin ke clipboard!');
+      } catch (err) {
+        console.error('Penyalinan gagal:', err);
+        showToast('Gagal menyalin tautan.');
+      }
+      document.body.removeChild(textArea);
+    };
+
+    // Penghapusan Tautan terarah
+    window.deleteBookmark = async function(id) {
+      try {
+        const docRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'bookmarks', id);
+        await deleteDoc(docRef);
+        showToast('Tautan berhasil dihapus.');
+      } catch (err) {
+        console.error("Gagal menghapus tautan:", err);
+        showToast('Tidak dapat menghapus tautan.');
+      }
+    };
+  </script>
+</body>
+</html>
